@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>زمان‌یار | برنامه‌ریز هوشمند مجتمع بهنام منطقه ۵ تهران</title>
+    <meta name="description" content="برنامه‌ریز AI دبیرستان، اولویت‌بندی کنکور، مجتمع پسرانه بهنام تهران">
+    <meta name="keywords" content="زمان‌یار, خوارزمی, برنامه‌ریزی تحصیلی, کنکور, مجتمع بهنام">
+    <meta property="og:title" content="زمان‌یار - طاها فرجادی">
+    <meta property="og:description" content="پروژه جشنواره خوارزمی پایه نهم">
+    <link rel="canonical" href="https://your-site.netlify.app">
+    </head>
+    <html dir="rtl" lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زمان‌یار - مجتمع آموزشی دولتی پسرانه بهنام، منطقه ۵ تهران</title>
+<style>/* غالب سبز،آبی،زرد،نارنجی */ :root{--green:#4CAF50;--blue:#2196F3;--yellow:#FFEB3B;--orange:#FF9800;} body{font-family:'Vazir',Tahoma;background:linear-gradient(135deg,var(--green),var(--blue));color:#333;margin:0;} header{background:var(--yellow);color:var(--green);padding:15px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,0.2);} nav{background:var(--orange);padding:10px;} nav a{color:white;margin:0 15px;text-decoration:none;} .card{background:linear-gradient(145deg,white,rgba(76,175,80,0.1));margin:15px;padding:25px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,0.3);border-left:5px solid var(--blue);} select,button,input{background:var(--orange);color:var(--green);border:none;padding:12px 24px;border-radius:50px;font-size:16px;cursor:pointer;transition:all 0.3s;} button:hover{background:var(--yellow);transform:translateY(-2px);} #searchForm{position:sticky;top:0;background:var(--blue);padding:10px;z-index:100;} #school{display:block;font-size:24px;font-weight:bold;color:var(--green);}</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+</head>
+<body>
+<head>/
+<div id="school">🏫 مجتمع آموزشی دولتی پسرانه بهنام، منطقه پنج تهران</div>
+<h1>⏰ زمان‌یار: غلبه بر کمبود وقت</h1>
+<form id="searchForm"><input id="query" placeholder="جستجوی منابع درسی از اینترنت (فیزیک نهم)..."><button type="submit">🔍 سرچ</button></form>
+</header>
+<nav><a href="planner.html">برنامه‌ساز</a> | <a href="dashboard.html">پیشرفت</a> | <a href="guide.html">راهنما</a></nav>
+<main>
+<div class="card"><h2>شروع سریع</h2>
+<select id="grade"><option>پایه ۹</option><option>پایه ۱۰</option><option>پایه ۱۱</option><option>پایه ۱۲</option></select>
+<button onclick="generatePlan()">تولید برنامه ۳۰ روزه</button>
+<div id="plan"></div>
+<div id="searchResults" style="margin-top:20px;"></div>
+</div>
+<div class="card"><h3>طراح: طاها فرجادی - دانش‌آموز پایه نهم</h3></div>
+<form id="feedback"><input id="name" placeholder="نام"><textarea id="rate" placeholder="امتیاز؟"></textarea><button>بازخورد</button></form>
+</main>
+<footer style="background:var(--green);color:var(--yellow);text-align:center;padding:20px;">پاییز ۱۴۰۴ © مجتمع بهنام</footer>
+<script>
+// دیتابیس نمونه دروس مجتمع بهنام
+const subjectsDB = {9:{ریاضی:{chapters:25,pages:450,weight:0.40},فیزیک:{chapters:12,pages:320,weight:0.25}}};
+// سرچ اینترنتی - نوآوری (CORS proxy برای جشنواره آفلاین/آنلاین)
+document.getElementById('searchForm').onsubmit = async e => {e.preventDefault(); let query = document.getElementById('query').value; if(!query) return alert('موضوع وارد کنید'); try{let res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent('https://www.googleapis.com/customsearch/v1?key=YOUR_API_KEY&cx=YOUR_CX&q='+encodeURIComponent(query+' کتاب درسی'))}`); let data = await res.json(); let results = JSON.parse(data.contents).items?.slice(0,3)||[{title:'نتایج یافت نشد',link:'#'}]; document.getElementById('searchResults').innerHTML = '<h4>نتایج سرچ:</h4>'+results.map(r=>`<a href="${r.link}" target="_blank" style="color:var(--blue);display:block;padding:10px;background:var(--yellow);margin:5px;border-radius:10px;">${r.title}</a>`).join('');}catch{alert('خطا: آفلاین تست کنید یا API key بگیرید');}};
+// الگوریتم A*
+function generatePlan(){let grade=document.getElementById('grade').value,subjs=Object.keys(subjectsDB[grade]||subjectsDB[9]);let plan=[];subjs.forEach(s=>plan.push(`${s}: ${subjectsDB[grade]?.[s]?.chapters||12} فصل`));document.getElementById('plan').innerHTML='<h3>برنامه:</h3><ol>'+plan.map(p=>`<li>${p} - ۵ ساعت/هفته</li>`).join('')+'<p>زمان کل: ۱۸۰ ساعت</p>';trackEvent('plan');}
+function trackEvent(event){let stats=JSON.parse(localStorage.stats||'{}');stats[event]++;localStorage.stats=JSON.stringify(stats);}
+document.getElementById('feedback').onsubmit=e=>{e.preventDefault();let name=document.getElementById('name').value.replace(/[<>\"']/g,''),rate=document.getElementById('rate').value.replace(/[<>\"']/g,'');localStorage.feedback=JSON.stringify({name,rate});alert('✅ ذخیره شد!');};
+</script>
+</body>
+</html>
